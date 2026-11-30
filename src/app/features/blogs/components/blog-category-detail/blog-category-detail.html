@@ -21,6 +21,7 @@
       </div>
 
       <div class="blog-category-detail__actions">
+        <p-button icon="pi pi-pencil" (onClick)="openEditDialog()" aria-label="Edit category" />
         <p-button
           label="View Category"
           icon="pi pi-external-link"
@@ -37,15 +38,6 @@
         />
       </div>
     </header>
-
-    <p-button
-      class="blog-category-detail__fab"
-      icon="pi pi-pencil"
-      [rounded]="true"
-      [raised]="true"
-      (onClick)="openEditDialog()"
-      aria-label="Edit category"
-    />
 
     <p-confirmdialog />
 

@@ -1,7 +1,14 @@
 <section class="blogs">
   <header class="blogs__header">
     <h1 class="blogs__title">Blogs</h1>
-    <app-blog-recommendation-recompute />
+    <div class="blogs__header-actions">
+      <p-button
+        icon="pi pi-plus"
+        (onClick)="createDialogVisible.set(true)"
+        aria-label="Create blog"
+      />
+      <app-blog-recommendation-recompute />
+    </div>
   </header>
 
   <app-blogs-filter (queryChange)="onQueryChange($event)" (statusChange)="onStatusChange($event)" />
@@ -19,15 +26,6 @@
       <p-progressspinner ariaLabel="Loading more blogs" />
     </div>
   }
-
-  <p-button
-    class="blogs__fab"
-    icon="pi pi-plus"
-    [rounded]="true"
-    [raised]="true"
-    (onClick)="createDialogVisible.set(true)"
-    aria-label="Create blog"
-  />
 
   <app-blog-form-dialog
     [(visible)]="createDialogVisible"

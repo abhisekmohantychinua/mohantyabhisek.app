@@ -24,6 +24,8 @@
       </div>
 
       <div class="blog-detail__actions">
+        <p-button icon="pi pi-pencil" (onClick)="openEditDialog()" aria-label="Edit blog" />
+
         <p-button
           label="View Blog"
           icon="pi pi-external-link"
@@ -103,15 +105,6 @@
       <h2 class="blog-detail__section-title">Content</h2>
       <app-content-viewer [content]="blog.content" />
     </section>
-
-    <p-button
-      class="blog-detail__fab"
-      icon="pi pi-pencil"
-      [rounded]="true"
-      [raised]="true"
-      (onClick)="openEditDialog()"
-      aria-label="Edit blog"
-    />
 
     <p-confirmdialog />
 

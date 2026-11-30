@@ -39,10 +39,6 @@
     text-surface-500 dark:text-surface-400;
 }
 
-.blog-category-detail__fab {
-  @apply fixed right-8 bottom-8;
-}
-
 .blog-category-detail__blogs {
   @apply flex flex-col gap-4;
 }

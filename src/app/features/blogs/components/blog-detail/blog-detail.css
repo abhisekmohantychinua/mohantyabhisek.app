@@ -62,7 +62,3 @@
   @apply m-0 text-sm leading-relaxed
     text-surface-600 dark:text-surface-300;
 }
-
-.blog-detail__fab {
-  @apply fixed right-8 bottom-8;
-}
