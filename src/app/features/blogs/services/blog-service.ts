@@ -7,6 +7,7 @@ import type PageResponse from '../../../models/page-response';
 import type { Blog } from '../models/blog';
 import type { BlogRequest } from '../models/blog-request';
 import type { BlogUpdateRequest } from '../models/blog-update-request';
+import type { RecommendationRecomputeResponse } from '../models/recommendation-recompute-response';
 
 @Injectable({
   providedIn: 'root',
@@ -70,6 +71,18 @@ export class BlogService {
    */
   getBlogBySlug(slug: string): Observable<Blog> {
     return this.http.get<Blog>(`${this.baseUrl}/${slug}`);
+  }
+
+  /**
+   * Recomputes read-more recommendations for published blogs.
+   *
+   * @returns The algorithm version and recomputation summary.
+   */
+  recomputeRecommendations(): Observable<RecommendationRecomputeResponse> {
+    return this.http.post<RecommendationRecomputeResponse>(
+      `${this.baseUrl}/recommendations/recompute`,
+      null,
+    );
   }
 
   /**

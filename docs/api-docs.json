@@ -26,8 +26,8 @@
       "get": {
         "tags": ["blog-controller"],
         "summary": "List blogs",
-        "description": "Returns blogs whose slug contains the optional query value (case-insensitive).\nWhen query is omitted, all slugs are matched.\nIf status is provided, only blogs in that status are returned; otherwise all statuses are included.\nResults are sorted by lastModifiedAt in descending order, then mapped to API response objects.\n",
-        "operationId": "getAllBlogs",
+        "description": "Returns a paginated list of blogs whose slug contains the optional query value\nusing a case-insensitive substring match.\n\nWhen query is omitted, all slugs are matched.\n\nIf status is provided, only blogs in that status are returned;\notherwise blogs of all statuses are included.\n\nResults are sorted by lastModifiedAt in descending order\n(most recently modified first) and returned using\nindex-based pagination.\n",
+        "operationId": "listBlogs",
         "parameters": [
           {
             "name": "query",
@@ -51,6 +51,19 @@
             "example": "PUBLISHED"
           },
           {
+            "name": "index",
+            "in": "query",
+            "description": "Zero-based pagination index.\n\nEach index represents a fixed-size result window.\nFor example:\n- index 0 -> first set of blogs\n- index 1 -> next set of blogs\n",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0,
+              "minimum": 0
+            },
+            "example": 0
+          },
+          {
             "name": "X-API-Version",
             "in": "header",
             "schema": {
@@ -62,36 +75,37 @@
         ],
         "responses": {
           "200": {
-            "description": "Blogs retrieved",
+            "description": "Paginated blogs retrieved successfully",
             "content": {
               "*/*": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/BlogResponse"
-                  }
+                  "$ref": "#/components/schemas/PageResponse"
                 },
                 "examples": {
-                  "blogList": {
-                    "description": "blogList",
-                    "value": [
-                      {
-                        "slug": "my-first-blog",
-                        "title": "My First Blog",
-                        "description": "Short description for the blog",
-                        "status": "PUBLISHED",
-                        "postedAt": "2026-04-08T12:00:00.000+00:00",
-                        "lastModifiedAt": "2026-04-08T12:00:00.000+00:00",
-                        "topics": ["spring", "api"],
-                        "faqs": [
-                          {
-                            "question": "What is this?",
-                            "answer": "A demo blog."
-                          }
-                        ],
-                        "content": "## Hello world"
-                      }
-                    ]
+                  "blogPage": {
+                    "description": "blogPage",
+                    "value": {
+                      "items": [
+                        {
+                          "slug": "my-first-blog",
+                          "title": "My First Blog",
+                          "description": "Short description for the blog",
+                          "status": "PUBLISHED",
+                          "postedAt": "2026-04-08T12:00:00.000+00:00",
+                          "lastModifiedAt": "2026-04-08T12:00:00.000+00:00",
+                          "topics": ["spring", "api"],
+                          "faqs": [
+                            {
+                              "question": "What is this?",
+                              "answer": "A demo blog."
+                            }
+                          ],
+                          "content": "## Hello world"
+                        }
+                      ],
+                      "currentIndex": 0,
+                      "isLastIndex": false
+                    }
                   }
                 }
               }
@@ -174,7 +188,7 @@
       "post": {
         "tags": ["blog-controller"],
         "summary": "Create blog",
-        "description": "Creates a new blog document with schemaVersion=1, stores title/description/content/topics/FAQs from the request,\nsets status to UNPUBLISHED, and initializes lastModifiedAt with the current timestamp.\nAfter a successful save, a matching metadata record is also created for the same slug.\nIf the slug already exists, the operation fails with conflict. If MongoDB schema validation fails, the operation fails with bad request.\n",
+        "description": "Creates a new blog document with schemaVersion=1, stores title/description/content/topics/FAQs from the request,\nsets status to UNPUBLISHED, and initializes lastModifiedAt with the current timestamp.\nIf blogCategorySlug is provided, it must match an existing category and is stored on the blog.\nAfter a successful save, a matching metadata record is also created for the same slug.\nIf the slug already exists, the operation fails with conflict. If MongoDB schema validation fails, the operation fails with bad request.\n",
         "operationId": "createBlog",
         "parameters": [
           {
@@ -208,7 +222,8 @@
                         "answer": "A demo blog."
                       }
                     ],
-                    "content": "## Hello world"
+                    "content": "## Hello world",
+                    "blogCategorySlug": "technology"
                   }
                 }
               }
@@ -257,6 +272,317 @@
             }
           },
           "404": {
+            "description": "Blog category not found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "examples": {
+                  "categoryNotFound": {
+                    "description": "categoryNotFound",
+                    "value": {
+                      "message": "Category not found!"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Slug already exists",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "examples": {
+                  "conflict": {
+                    "description": "conflict",
+                    "value": {
+                      "message": "Slug already exists in the database"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/blogs/recommendations/recompute": {
+      "post": {
+        "tags": ["blog-controller"],
+        "summary": "Recompute blog recommendations",
+        "description": "Recomputes read-more recommendations for every published blog using\nthe deterministic algorithm version returned in the response.\nUnpublished blogs receive an empty readMore list.\n",
+        "operationId": "recomputeRecommendations",
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "default": "1.0.0",
+              "enum": ["1"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recommendations recomputed",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendationRecomputeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "examples": {
+                  "validationError": {
+                    "description": "validationError",
+                    "value": {
+                      "message": "Invalid request"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "examples": {
+                  "unauthorized": {
+                    "description": "unauthorized",
+                    "value": {
+                      "message": "Invalid username or password provided"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "examples": {
+                  "notFound": {
+                    "description": "notFound",
+                    "value": {
+                      "message": "Slug not found!"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "examples": {
+                  "conflict": {
+                    "description": "conflict",
+                    "value": {
+                      "message": "Slug already exists in the database"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/blogs/categories": {
+      "get": {
+        "tags": ["blog-category-controller"],
+        "summary": "List categories",
+        "description": "Returns all categories ordered by title ascending.",
+        "operationId": "listCategories",
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "default": "1.0.0",
+              "enum": ["1"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Categories retrieved",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BlogCategoryResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "examples": {
+                  "validationError": {
+                    "description": "validationError",
+                    "value": {
+                      "message": "Invalid request"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "examples": {
+                  "unauthorized": {
+                    "description": "unauthorized",
+                    "value": {
+                      "message": "Invalid username or password provided"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "examples": {
+                  "notFound": {
+                    "description": "notFound",
+                    "value": {
+                      "message": "Slug not found!"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "examples": {
+                  "conflict": {
+                    "description": "conflict",
+                    "value": {
+                      "message": "Slug already exists in the database"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["blog-category-controller"],
+        "summary": "Create category",
+        "description": "Creates a standalone blog category with a unique slug.",
+        "operationId": "createCategory",
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "default": "1.0.0",
+              "enum": ["1"]
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Category fields",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogCategoryRequest"
+              },
+              "example": {
+                "slug": "technology",
+                "title": "Technology",
+                "description": "Technology articles"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Category created"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "examples": {
+                  "unauthorized": {
+                    "description": "unauthorized",
+                    "value": {
+                      "message": "Invalid username or password provided"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
             "description": "Not found",
             "content": {
               "*/*": {
@@ -280,14 +606,6 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ExceptionResponse"
-                },
-                "examples": {
-                  "conflict": {
-                    "description": "conflict",
-                    "value": {
-                      "message": "Slug already exists in the database"
-                    }
-                  }
                 }
               }
             }
@@ -478,7 +796,8 @@
                           "answer": "A demo blog."
                         }
                       ],
-                      "content": "## Hello world"
+                      "content": "## Hello world",
+                      "blogCategorySlug": "technology"
                     }
                   }
                 }
@@ -522,7 +841,7 @@
             }
           },
           "404": {
-            "description": "Slug not found",
+            "description": "Blog not found",
             "content": {
               "*/*": {
                 "schema": {
@@ -666,7 +985,7 @@
       "patch": {
         "tags": ["blog-controller"],
         "summary": "Update blog",
-        "description": "Partially updates an existing blog by slug.\nOnly non-null and non-blank fields are applied (topics/FAQs are applied only when non-empty), and FAQs are remapped from request DTOs to entity objects.\nWhen at least one field changes, lastModifiedAt is refreshed and the blog is persisted.\nIf no effective fields are provided, this operation is a no-op and returns success without persisting.\nIf the slug is missing, it fails with not found; if schema validation fails on save, it fails with bad request.\n",
+        "description": "Partially updates an existing blog by slug.\nOnly non-null and non-blank fields are applied (topics/FAQs are applied only when non-empty), and FAQs are remapped from request DTOs to entity objects.\nIf blogCategorySlug is provided, it must match an existing category and is stored on the blog.\nWhen at least one field changes, lastModifiedAt is refreshed and the blog is persisted. If the blog has a category, its lastModifiedAt is set to the same timestamp.\nIf no effective fields are provided, this operation is a no-op and returns success without persisting.\nIf the slug is missing, it fails with not found; if schema validation fails on save, it fails with bad request.\n",
         "operationId": "updateBlog",
         "parameters": [
           {
@@ -709,7 +1028,8 @@
                         "answer": "Yes."
                       }
                     ],
-                    "content": "## Updated content"
+                    "content": "## Updated content",
+                    "blogCategorySlug": "technology"
                   }
                 }
               }
@@ -758,17 +1078,23 @@
             }
           },
           "404": {
-            "description": "Slug not found",
+            "description": "Blog or category not found",
             "content": {
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ExceptionResponse"
                 },
                 "examples": {
-                  "notFound": {
-                    "description": "notFound",
+                  "blogNotFound": {
+                    "description": "blogNotFound",
                     "value": {
                       "message": "Slug not found!"
+                    }
+                  },
+                  "categoryNotFound": {
+                    "description": "categoryNotFound",
+                    "value": {
+                      "message": "Category not found!"
                     }
                   }
                 }
@@ -906,7 +1232,7 @@
       "patch": {
         "tags": ["blog-controller"],
         "summary": "Publish blog",
-        "description": "Changes a blog status from UNPUBLISHED to PUBLISHED.\nOn publish, both postedAt and lastModifiedAt are set to the current timestamp and the blog is saved.\nIf the slug is missing, it fails with not found. If the blog is already published, it fails with conflict.\n",
+        "description": "Changes a blog status from UNPUBLISHED to PUBLISHED.\nOn publish, postedAt and lastModifiedAt are set to the same current timestamp and the blog is saved. If the blog has a category, its lastModifiedAt is set to that timestamp as well.\nIf the slug is missing, it fails with not found. If the blog is already published, it fails with conflict.\n",
         "operationId": "publishBlog",
         "parameters": [
           {
@@ -1254,6 +1580,422 @@
           }
         }
       }
+    },
+    "/api/blogs/categories/{slug}": {
+      "get": {
+        "tags": ["blog-category-controller"],
+        "summary": "Get category",
+        "description": "Loads one category by its exact slug.",
+        "operationId": "getCategory",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "description": "Category slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "technology"
+          },
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "default": "1.0.0",
+              "enum": ["1"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Category retrieved",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogCategoryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "examples": {
+                  "validationError": {
+                    "description": "validationError",
+                    "value": {
+                      "message": "Invalid request"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "examples": {
+                  "unauthorized": {
+                    "description": "unauthorized",
+                    "value": {
+                      "message": "Invalid username or password provided"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Category not found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "examples": {
+                  "conflict": {
+                    "description": "conflict",
+                    "value": {
+                      "message": "Slug already exists in the database"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["blog-category-controller"],
+        "summary": "Delete category",
+        "description": "Deletes one category by its exact slug.\nAfter deletion, blog documents referencing the category have blogCategorySlug set to null.\nIf no category exists with the slug, the operation fails with not found.\n",
+        "operationId": "deleteCategory",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "description": "Category slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "technology"
+          },
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "default": "1.0.0",
+              "enum": ["1"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Category deleted"
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "examples": {
+                  "validationError": {
+                    "description": "validationError",
+                    "value": {
+                      "message": "Invalid request"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "examples": {
+                  "unauthorized": {
+                    "description": "unauthorized",
+                    "value": {
+                      "message": "Invalid username or password provided"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Category not found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "examples": {
+                  "conflict": {
+                    "description": "conflict",
+                    "value": {
+                      "message": "Slug already exists in the database"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": ["blog-category-controller"],
+        "summary": "Update category",
+        "description": "Partially updates a category. Only non-null and non-blank title or description values are applied.",
+        "operationId": "updateCategory",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "description": "Category slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "technology"
+          },
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "default": "1.0.0",
+              "enum": ["1"]
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Category fields to update",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogCategoryUpdateRequest"
+              },
+              "example": {
+                "title": "Technology and Science"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Category updated"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "examples": {
+                  "unauthorized": {
+                    "description": "unauthorized",
+                    "value": {
+                      "message": "Invalid username or password provided"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Category not found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "examples": {
+                  "conflict": {
+                    "description": "conflict",
+                    "value": {
+                      "message": "Slug already exists in the database"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/blogs/categories/{slug}/blogs": {
+      "get": {
+        "tags": ["blog-category-controller"],
+        "summary": "List blogs by category",
+        "description": "Returns all blogs whose blogCategorySlug exactly matches the supplied category slug.",
+        "operationId": "listBlogsByCategory",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "description": "Category slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "technology"
+          },
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "default": "1.0.0",
+              "enum": ["1"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Blogs retrieved",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "examples": {
+                  "validationError": {
+                    "description": "validationError",
+                    "value": {
+                      "message": "Invalid request"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "examples": {
+                  "unauthorized": {
+                    "description": "unauthorized",
+                    "value": {
+                      "message": "Invalid username or password provided"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "examples": {
+                  "notFound": {
+                    "description": "notFound",
+                    "value": {
+                      "message": "Slug not found!"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "examples": {
+                  "conflict": {
+                    "description": "conflict",
+                    "value": {
+                      "message": "Slug already exists in the database"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1302,6 +2044,11 @@
           "content": {
             "type": "string",
             "minLength": 1
+          },
+          "blogCategorySlug": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
           }
         },
         "required": ["content", "description", "faqs", "slug", "title", "topics"]
@@ -1319,6 +2066,51 @@
           }
         },
         "required": ["answer", "question"]
+      },
+      "RecommendationRecomputeResponse": {
+        "type": "object",
+        "properties": {
+          "algorithmVersion": {
+            "type": "string"
+          },
+          "processedBlogCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "blogsWithRecommendations": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "blogsWithFewerThanThree": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "durationMillis": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "BlogCategoryRequest": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          }
+        },
+        "required": ["description", "slug", "title"]
       },
       "AuthRequest": {
         "type": "object",
@@ -1372,6 +2164,11 @@
           },
           "content": {
             "type": "string"
+          },
+          "blogCategorySlug": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
           }
         }
       },
@@ -1387,6 +2184,37 @@
             "type": "string",
             "maxLength": 155,
             "minLength": 120
+          }
+        }
+      },
+      "BlogCategoryUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          }
+        }
+      },
+      "PageResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {}
+          },
+          "currentIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isLastIndex": {
+            "type": "boolean"
           }
         }
       },
@@ -1427,6 +2255,15 @@
           },
           "content": {
             "type": "string"
+          },
+          "blogCategorySlug": {
+            "type": "string"
+          },
+          "readMore": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -1452,6 +2289,28 @@
           },
           "description": {
             "type": "string"
+          }
+        }
+      },
+      "BlogCategoryResponse": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastModifiedAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       }

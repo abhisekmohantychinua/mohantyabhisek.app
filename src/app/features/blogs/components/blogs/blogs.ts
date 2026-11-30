@@ -21,11 +21,19 @@ import { BlogMetadataService } from '../../services/blog-metadata-service';
 import { BlogService } from '../../services/blog-service';
 import { BlogFormDialog } from '../blog-form-dialog/blog-form-dialog';
 import { BlogGrid } from '../blog-grid/blog-grid';
+import { BlogRecommendationRecompute } from '../blog-recommendation-recompute/blog-recommendation-recompute';
 import { BlogsFilter } from '../blogs-filter/blogs-filter';
 
 @Component({
   selector: 'app-blogs',
-  imports: [ProgressSpinnerModule, ButtonModule, BlogsFilter, BlogGrid, BlogFormDialog],
+  imports: [
+    ProgressSpinnerModule,
+    ButtonModule,
+    BlogsFilter,
+    BlogGrid,
+    BlogFormDialog,
+    BlogRecommendationRecompute,
+  ],
   templateUrl: './blogs.html',
   styleUrl: './blogs.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,5 +1,8 @@
 <section class="blogs">
-  <h1 class="blogs__title">Blogs</h1>
+  <header class="blogs__header">
+    <h1 class="blogs__title">Blogs</h1>
+    <app-blog-recommendation-recompute />
+  </header>
 
   <app-blogs-filter (queryChange)="onQueryChange($event)" (statusChange)="onStatusChange($event)" />
 

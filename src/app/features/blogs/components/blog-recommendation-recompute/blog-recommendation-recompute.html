@@ -1,0 +1,10 @@
+<p-button
+  label="Recompute"
+  icon="pi pi-sitemap"
+  [loading]="recomputing()"
+  [disabled]="recomputing()"
+  (onClick)="confirmRecompute()"
+/>
+
+<p-confirmdialog />
+<p-toast key="blog-recommendation-recompute" position="top-right" />

@@ -9,6 +9,10 @@
     text-surface-900 dark:text-surface-0;
 }
 
+.blogs__header {
+  @apply flex items-center justify-between gap-4;
+}
+
 .blogs__spinner {
   @apply flex items-center justify-center py-16;
 }

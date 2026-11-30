@@ -7,6 +7,7 @@ import type PageResponse from '../../../models/page-response';
 import type { Blog } from '../models/blog';
 import type { BlogRequest } from '../models/blog-request';
 import type { BlogUpdateRequest } from '../models/blog-update-request';
+import type { RecommendationRecomputeResponse } from '../models/recommendation-recompute-response';
 import { BlogService } from './blog-service';
 
 describe('BlogService', () => {
@@ -136,6 +137,27 @@ describe('BlogService', () => {
       const req = httpTesting.expectOne(`${baseUrl}/my-blog`);
       expect(req.request.method).toBe('GET');
       req.flush(mockBlog);
+    });
+  });
+
+  describe('recomputeRecommendations', () => {
+    it('should POST to recompute recommendations and return the summary', () => {
+      const response: RecommendationRecomputeResponse = {
+        algorithmVersion: 'v1',
+        processedBlogCount: 12,
+        blogsWithRecommendations: 10,
+        blogsWithFewerThanThree: 2,
+        durationMillis: 250,
+      };
+
+      service.recomputeRecommendations().subscribe((result) => {
+        expect(result).toEqual(response);
+      });
+
+      const req = httpTesting.expectOne(`${baseUrl}/recommendations/recompute`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toBeNull();
+      req.flush(response);
     });
   });
 
