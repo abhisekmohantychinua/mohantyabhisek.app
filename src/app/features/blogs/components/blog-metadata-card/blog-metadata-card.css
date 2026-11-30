@@ -1,13 +1,26 @@
 @reference "../../../../../styles.css";
 
 .metadata-card {
-  @apply flex flex-col gap-3 rounded-lg border p-4
+  @apply flex flex-col gap-4 rounded-xl border p-4
     border-surface-200 bg-surface-50 dark:border-surface-700 dark:bg-surface-800;
 }
 
 .metadata-card--loading,
 .metadata-card--empty {
   @apply items-center justify-center py-4;
+}
+
+.metadata-card__header {
+  @apply flex items-center justify-between gap-3;
+}
+
+.metadata-card__header-copy {
+  @apply flex min-w-0 items-center gap-3;
+}
+
+.metadata-card__icon {
+  @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-full
+    bg-primary/10 text-primary;
 }
 
 .metadata-card__placeholder {
@@ -20,16 +33,61 @@
     text-surface-800 dark:text-surface-100;
 }
 
-.metadata-card__field {
-  @apply flex flex-col gap-0.5;
+.metadata-card__subtitle {
+  @apply text-xs text-surface-500 dark:text-surface-400;
 }
 
-.metadata-card__label {
-  @apply text-xs font-medium uppercase tracking-wide
-    text-surface-400 dark:text-surface-500;
+.metadata-card__badge {
+  @apply rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-semibold tracking-wide
+    text-primary;
 }
 
-.metadata-card__value {
-  @apply m-0 text-sm leading-relaxed
-    text-surface-700 dark:text-surface-300;
+.metadata-card__preview {
+  @apply flex min-w-0 max-w-2xl flex-col gap-2 rounded-xl border p-4
+    border-surface-200 bg-white shadow-sm dark:border-surface-700 dark:bg-surface-900;
+}
+
+.metadata-card__site {
+  @apply flex min-w-0 items-center gap-2.5;
+}
+
+.metadata-card__favicon {
+  @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-full
+    bg-surface-100 text-sm text-surface-600 dark:bg-surface-800 dark:text-surface-300;
+}
+
+.metadata-card__site-copy {
+  @apply flex min-w-0 flex-col;
+}
+
+.metadata-card__site-name {
+  @apply text-sm font-medium text-surface-800 dark:text-surface-100;
+}
+
+.metadata-card__site-url {
+  @apply truncate text-xs text-surface-500 dark:text-surface-400;
+}
+
+.metadata-card__title {
+  @apply m-0 line-clamp-2 text-lg font-medium leading-snug text-blue-700 no-underline
+    hover:underline dark:text-blue-400;
+}
+
+.metadata-card__description {
+  @apply m-0 line-clamp-3 text-sm leading-relaxed
+    text-surface-600 dark:text-surface-300;
+}
+
+@media (max-width: 480px) {
+  .metadata-card {
+    @apply p-3;
+  }
+
+  .metadata-card__badge {
+    @apply px-2;
+  }
+
+  .metadata-card__preview {
+    @apply p-3;
+  }
 }

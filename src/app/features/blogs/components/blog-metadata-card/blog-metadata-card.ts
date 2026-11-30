@@ -20,6 +20,7 @@ export class BlogMetadataCard implements OnInit {
   private readonly metadataService = inject(BlogMetadataService);
 
   readonly slug = input.required<string>();
+  readonly url = input.required<string>();
 
   protected readonly metadata = signal<BlogMetadata | undefined>(undefined);
   protected readonly loading = signal(true);

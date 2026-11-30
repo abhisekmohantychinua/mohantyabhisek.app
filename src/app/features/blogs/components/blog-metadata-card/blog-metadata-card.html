@@ -4,15 +4,41 @@
   </div>
 } @else if (metadata(); as meta) {
   <div class="metadata-card">
-    <h3 class="metadata-card__heading">SEO Metadata</h3>
-    <div class="metadata-card__field">
-      <span class="metadata-card__label">Meta Title</span>
-      <p class="metadata-card__value">{{ meta.title }}</p>
-    </div>
-    <div class="metadata-card__field">
-      <span class="metadata-card__label">Meta Description</span>
-      <p class="metadata-card__value">{{ meta.description }}</p>
-    </div>
+    <header class="metadata-card__header">
+      <div class="metadata-card__header-copy">
+        <span class="metadata-card__icon" aria-hidden="true">
+          <i class="pi pi-search"></i>
+        </span>
+        <div>
+          <h3 class="metadata-card__heading">SEO Metadata</h3>
+          <span class="metadata-card__subtitle">Google Search Preview</span>
+        </div>
+      </div>
+      <span class="metadata-card__badge">SERP PREVIEW</span>
+    </header>
+
+    <article class="metadata-card__preview" aria-label="Search result preview">
+      <div class="metadata-card__site">
+        <span class="metadata-card__favicon" aria-hidden="true">
+          <i class="pi pi-globe"></i>
+        </span>
+        <div class="metadata-card__site-copy">
+          <span class="metadata-card__site-name">mohantyabhisek.com</span>
+          <span class="metadata-card__site-url">{{ url() }}</span>
+        </div>
+      </div>
+      <a
+        class="metadata-card__title"
+        [href]="url()"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {{ meta.title || 'Untitled page' }}
+      </a>
+      <p class="metadata-card__description">
+        {{ meta.description || 'No description available.' }}
+      </p>
+    </article>
   </div>
 } @else {
   <div class="metadata-card metadata-card--empty">

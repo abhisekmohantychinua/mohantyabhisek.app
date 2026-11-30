@@ -12,6 +12,7 @@ describe('BlogMetadataCard', () => {
   let httpTesting: HttpTestingController;
 
   const testSlug = 'test-slug';
+  const blogUrl = `https://mohantyabhisek.com/blogs/${testSlug}`;
   const metadataUrl = `${BASE_URL}/api/blogs/${testSlug}/metadata`;
 
   const mockMetadata: BlogMetadata = {
@@ -30,6 +31,7 @@ describe('BlogMetadataCard', () => {
     fixture = TestBed.createComponent(BlogMetadataCard);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('slug', testSlug);
+    fixture.componentRef.setInput('url', blogUrl);
   });
 
   afterEach(() => {
@@ -69,6 +71,8 @@ describe('BlogMetadataCard', () => {
     expect(el.querySelector('.metadata-card__heading')?.textContent).toContain('SEO Metadata');
     expect(el.textContent).toContain('SEO Test Title');
     expect(el.textContent).toContain('SEO test description for the blog post.');
+    expect(el.querySelector('.metadata-card__title')?.getAttribute('href')).toBe(blogUrl);
+    expect(el.textContent).toContain('Google Search Preview');
   });
 
   it('should show empty state on error', async () => {

@@ -58,7 +58,7 @@
       </div>
     </header>
 
-    <app-blog-metadata-card [slug]="blog.slug" />
+    <app-blog-metadata-card [slug]="blog.slug" [url]="externalUrl()" />
     @if (blog.blogCategorySlug) {
       <app-blog-category-details-card [slug]="blog.blogCategorySlug" />
     }
