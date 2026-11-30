@@ -90,7 +90,14 @@ describe('BlogBasicInfoStep', () => {
         slug: 'test-slug',
         title: 'Test Title',
         description: 'Test Description',
-      } as Blog;
+        status: 'PUBLISHED',
+        postedAt: '2026-01-01T00:00:00Z',
+        lastModifiedAt: '2026-01-02T00:00:00Z',
+        topics: [],
+        faqs: [],
+        content: '',
+        readMore: [],
+      } satisfies Blog;
 
       fixture.componentRef.setInput('blog', mockBlog);
       fixture.detectChanges();

@@ -88,6 +88,17 @@
       </p-accordion>
     </section>
 
+    @if (readMoreBlogs().length) {
+      <section class="blog-detail__section" aria-labelledby="blog-detail-read-more-title">
+        <h2 id="blog-detail-read-more-title" class="blog-detail__section-title">Read More</h2>
+        <div class="blog-detail__read-more">
+          @for (relatedBlog of readMoreBlogs(); track relatedBlog.slug) {
+            <app-blog-card [blog]="relatedBlog" />
+          }
+        </div>
+      </section>
+    }
+
     <section class="blog-detail__section">
       <h2 class="blog-detail__section-title">Content</h2>
       <app-content-viewer [content]="blog.content" />

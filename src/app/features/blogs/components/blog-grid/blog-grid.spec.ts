@@ -15,6 +15,7 @@ const mockBlogs: Blog[] = [
     topics: [],
     faqs: [],
     content: '',
+    readMore: [],
   },
   {
     slug: 'blog-two',
@@ -26,6 +27,7 @@ const mockBlogs: Blog[] = [
     topics: [],
     faqs: [],
     content: '',
+    readMore: [],
   },
 ];
 

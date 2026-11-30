@@ -15,6 +15,7 @@ const mockBlog: Blog = {
   topics: ['angular'],
   faqs: [],
   content: '',
+  readMore: [],
 };
 
 describe('BlogCard', () => {

@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, provideRouter } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { TagModule } from 'primeng/tag';
@@ -13,6 +13,7 @@ import type { Blog } from '../../models/blog';
 import type { BlogCategory } from '../../models/blog-category';
 import type { BlogFormData } from '../../models/blog-form-data';
 import type { BlogMetadata } from '../../models/blog-metadata';
+import { BlogCard } from '../blog-card/blog-card';
 import { BlogCategoryDetailsCard } from '../blog-category-details-card/blog-category-details-card';
 import { BlogDetail } from './blog-detail';
 
@@ -35,6 +36,7 @@ describe('BlogDetail', () => {
     topics: ['angular'],
     faqs: [{ question: 'Q?', answer: 'A.' }],
     content: '<p>Hello</p>',
+    readMore: [],
   };
 
   const mockMetadata: BlogMetadata = {
@@ -49,6 +51,7 @@ describe('BlogDetail', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { paramMap: { get: (): string => testSlug } } },
@@ -63,6 +66,7 @@ describe('BlogDetail', () => {
             ProgressSpinnerModule,
             TagModule,
             ButtonModule,
+            BlogCard,
             BlogCategoryDetailsCard,
           ],
           template: `
@@ -71,6 +75,14 @@ describe('BlogDetail', () => {
               <h1 class="blog-detail__title">{{ b.title }}</h1>
               @if (b.blogCategorySlug) {
                 <app-blog-category-details-card [slug]="b.blogCategorySlug" />
+              }
+              @if (readMoreBlogs().length) {
+                <section aria-label="Read More">
+                  <h2>Read More</h2>
+                  @for (relatedBlog of readMoreBlogs(); track relatedBlog.slug) {
+                    <app-blog-card [blog]="relatedBlog" />
+                  }
+                </section>
               }
             }
           `,
@@ -172,6 +184,39 @@ describe('BlogDetail', () => {
 
       const title = fixture.nativeElement.querySelector('.blog-detail__title');
       expect(title?.textContent).toContain('Test Blog');
+    });
+
+    it('should fetch and render the blogs listed in readMore', async () => {
+      fixture.detectChanges();
+
+      httpTesting.expectOne(blogUrl).flush({ ...mockBlog, readMore: ['related-one', 'related-two'] });
+      httpTesting.expectOne(metadataUrl).flush(mockMetadata);
+
+      const relatedOneUrl = `${BASE_URL}/api/blogs/related-one`;
+      const relatedTwoUrl = `${BASE_URL}/api/blogs/related-two`;
+      const relatedOneRequest = httpTesting.expectOne(relatedOneUrl);
+      const relatedTwoRequest = httpTesting.expectOne(relatedTwoUrl);
+      const relatedOne = { ...mockBlog, slug: 'related-one', title: 'Related One' };
+      const relatedTwo = { ...mockBlog, slug: 'related-two', title: 'Related Two' };
+      relatedOneRequest.flush(relatedOne);
+      relatedTwoRequest.flush(relatedTwo);
+
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(component['readMoreBlogs']()).toEqual([relatedOne, relatedTwo]);
+      expect(fixture.nativeElement.querySelectorAll('app-blog-card').length).toBe(2);
+      expect(fixture.nativeElement.textContent).toContain('Read More');
+    });
+
+    it('should not fetch related blogs when readMore is empty', async () => {
+      fixture.detectChanges();
+      httpTesting.expectOne(blogUrl).flush({ ...mockBlog, readMore: [] });
+      httpTesting.expectOne(metadataUrl).flush(mockMetadata);
+      await fixture.whenStable();
+
+      expect(component['readMoreBlogs']()).toEqual([]);
+      httpTesting.expectNone(`${BASE_URL}/api/blogs/related-one`);
     });
   });
 

@@ -37,6 +37,7 @@ describe('BlogCategoryDetail', () => {
       faqs: [],
       content: '',
       blogCategorySlug: categorySlug,
+      readMore: [],
     },
   ];
 

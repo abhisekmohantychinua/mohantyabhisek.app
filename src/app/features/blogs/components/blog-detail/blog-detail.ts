@@ -16,13 +16,14 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { TagModule } from 'primeng/tag';
 import type { Observable } from 'rxjs';
-import { forkJoin, of, switchMap } from 'rxjs';
+import { forkJoin, of, switchMap, tap } from 'rxjs';
 
 import type { Blog } from '../../models/blog';
 import type { BlogFormData } from '../../models/blog-form-data';
 import type { BlogMetadata } from '../../models/blog-metadata';
 import { BlogMetadataService } from '../../services/blog-metadata-service';
 import { BlogService } from '../../services/blog-service';
+import { BlogCard } from '../blog-card/blog-card';
 import { BlogCategoryDetailsCard } from '../blog-category-details-card/blog-category-details-card';
 import { BlogFormDialog } from '../blog-form-dialog/blog-form-dialog';
 import { BlogMetadataCard } from '../blog-metadata-card/blog-metadata-card';
@@ -38,6 +39,7 @@ import { ContentViewer } from '../content-viewer/content-viewer';
     ConfirmDialogModule,
     ProgressSpinnerModule,
     TagModule,
+    BlogCard,
     BlogCategoryDetailsCard,
     BlogFormDialog,
     BlogMetadataCard,
@@ -57,6 +59,7 @@ export class BlogDetail implements OnInit {
 
   protected readonly blog = signal<Blog | undefined>(undefined);
   protected readonly metadata = signal<BlogMetadata | undefined>(undefined);
+  protected readonly readMoreBlogs = signal<Blog[]>([]);
   protected readonly loading = signal(true);
   protected readonly editDialogVisible = signal(false);
 
@@ -154,19 +157,33 @@ export class BlogDetail implements OnInit {
   private loadData(): void {
     const slug = this.route.snapshot.paramMap.get('slug')!;
     this.loading.set(true);
+    this.readMoreBlogs.set([]);
 
     forkJoin({
       blog: this.blogService.getBlogBySlug(slug),
       metadata: this.metadataService.getBlogMetadata(slug),
-    }).subscribe({
-      next: ({ blog, metadata }) => {
-        this.blog.set(blog);
-        this.metadata.set(metadata);
-        this.loading.set(false);
-      },
-      error: () => {
-        this.loading.set(false);
-      },
-    });
+    })
+      .pipe(
+        tap(({ blog, metadata }) => {
+          this.blog.set(blog);
+          this.metadata.set(metadata);
+        }),
+        switchMap(({ blog }) => {
+          return blog.readMore.length
+            ? forkJoin(
+                blog.readMore.map((readMoreSlug) => this.blogService.getBlogBySlug(readMoreSlug)),
+              )
+            : of([]);
+        }),
+      )
+      .subscribe({
+        next: (readMoreBlogs) => {
+          this.readMoreBlogs.set(readMoreBlogs);
+          this.loading.set(false);
+        },
+        error: () => {
+          this.loading.set(false);
+        },
+      });
   }
 }

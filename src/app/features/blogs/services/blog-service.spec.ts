@@ -117,7 +117,18 @@ describe('BlogService', () => {
 
   describe('getBlogBySlug', () => {
     it('should GET a blog by slug', () => {
-      const mockBlog = { slug: 'my-blog' } as Blog;
+      const mockBlog: Blog = {
+        slug: 'my-blog',
+        title: 'My Blog',
+        description: 'Description',
+        status: 'PUBLISHED',
+        postedAt: '2026-01-01T00:00:00Z',
+        lastModifiedAt: '2026-01-02T00:00:00Z',
+        topics: [],
+        faqs: [],
+        content: '',
+        readMore: [],
+      };
       service.getBlogBySlug('my-blog').subscribe((blog) => {
         expect(blog).toEqual(mockBlog);
       });

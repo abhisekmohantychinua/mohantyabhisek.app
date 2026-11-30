@@ -92,6 +92,7 @@ describe('BlogCategoryService', () => {
         faqs: [],
         content: '',
         blogCategorySlug: 'technology',
+        readMore: [],
       },
     ];
 

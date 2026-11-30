@@ -11,5 +11,6 @@ export interface Blog {
   faqs: Faq[];
   content: string;
   blogCategorySlug?: string;
+  readMore: string[];
 }
 export type BlogStatus = 'PUBLISHED' | 'UNPUBLISHED';
