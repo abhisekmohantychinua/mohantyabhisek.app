@@ -75,10 +75,37 @@
   }
 
   .blog-detail__header {
-    @apply flex-col gap-4;
+    @apply grid items-start gap-x-2 gap-y-2;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .blog-detail__info {
+    display: contents;
+  }
+
+  .blog-detail__status {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .blog-detail__description {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  .blog-detail__dates {
+    grid-column: 1 / -1;
+    grid-row: 4;
+  }
+
+  .blog-detail__actions {
+    grid-column: 2;
+    grid-row: 1;
   }
 
   .blog-detail__title {
+    grid-column: 1 / -1;
+    grid-row: 2;
     @apply break-words text-xl;
   }
 
@@ -87,7 +114,7 @@
   }
 
   .blog-detail__actions {
-    @apply w-full justify-end gap-1;
+    @apply shrink-0 flex-nowrap justify-end gap-1;
   }
 
   .blog-detail__date {

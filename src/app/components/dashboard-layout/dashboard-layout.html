@@ -1,11 +1,28 @@
 <div class="dashboard-layout">
   <aside class="dashboard-layout__sidebar">
     <div class="dashboard-layout__brand">
-      <i class="pi pi-th-large dashboard-layout__brand-icon"></i>
-      <span class="dashboard-layout__brand-text">Dashboard</span>
+      <div class="dashboard-layout__brand-desktop">
+        <i class="pi pi-th-large dashboard-layout__brand-icon"></i>
+        <span class="dashboard-layout__brand-text">Dashboard</span>
+      </div>
+      <button
+        class="dashboard-layout__brand-button"
+        type="button"
+        aria-controls="dashboard-layout-navigation"
+        aria-label="Toggle dashboard navigation"
+        [attr.aria-expanded]="isMenuOpen()"
+        (click)="toggleMenu()"
+      >
+        <i class="pi pi-th-large dashboard-layout__brand-icon" aria-hidden="true"></i>
+        <span class="dashboard-layout__brand-text">Dashboard</span>
+      </button>
     </div>
     <p-divider />
-    <nav class="dashboard-layout__nav">
+    <nav
+      id="dashboard-layout-navigation"
+      class="dashboard-layout__nav"
+      [class.dashboard-layout__nav--open]="isMenuOpen()"
+    >
       @for (item of menuItems; track item.label) {
         <a
           pRipple
@@ -13,6 +30,7 @@
           [attr.aria-label]="item.label"
           [class.dashboard-layout__nav-item--active]="isMenuItemActive(item)"
           class="dashboard-layout__nav-item"
+          (click)="closeMenu()"
         >
           <i [class]="item.icon"></i>
           <span>{{ item.label }}</span>

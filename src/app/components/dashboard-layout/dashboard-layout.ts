@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { isActive, Router, RouterLink, RouterOutlet } from '@angular/router';
 import type { MenuItem } from 'primeng/api';
 import { DividerModule } from 'primeng/divider';
@@ -16,6 +16,8 @@ import { ThemeToggle } from '../theme-toggle/theme-toggle';
 })
 export class DashboardLayout {
   private readonly router = inject(Router);
+  protected readonly isMenuOpen = signal(false);
+
   private readonly homeUrl = this.router.createUrlTree(['/']);
   private readonly blogsUrl = this.router.createUrlTree(['/blogs']);
   private readonly categoriesUrl = this.router.createUrlTree(['/blogs/categories']);
@@ -56,5 +58,13 @@ export class DashboardLayout {
       default:
         return false;
     }
+  }
+
+  protected toggleMenu(): void {
+    this.isMenuOpen.update(isOpen => !isOpen);
+  }
+
+  protected closeMenu(): void {
+    this.isMenuOpen.set(false);
   }
 }

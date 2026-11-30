@@ -54,6 +54,10 @@
     @apply p-4;
   }
 
+  .blog-category-card__description {
+    @apply line-clamp-5;
+  }
+
   .blog-category-card__footer {
     @apply items-start flex-col;
   }

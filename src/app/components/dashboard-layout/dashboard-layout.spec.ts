@@ -65,6 +65,49 @@ describe('DashboardLayout', () => {
       expect(navItems.length).toBe(3);
     });
 
+    it('should toggle navigation from the Dashboard button', () => {
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const nav = el.querySelector('.dashboard-layout__nav');
+      const dashboardButton = el.querySelector(
+        '.dashboard-layout__brand-button',
+      ) as HTMLButtonElement;
+
+      expect(nav?.classList.contains('dashboard-layout__nav--open')).toBe(false);
+      expect(el.querySelector('.dashboard-layout__menu-toggle')).toBeNull();
+
+      dashboardButton.click();
+      fixture.detectChanges();
+
+      expect(nav?.classList.contains('dashboard-layout__nav--open')).toBe(true);
+      expect(dashboardButton.getAttribute('aria-expanded')).toBe('true');
+
+      dashboardButton.click();
+      fixture.detectChanges();
+
+      expect(nav?.classList.contains('dashboard-layout__nav--open')).toBe(false);
+      expect(dashboardButton.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('should close navigation after selecting a route', () => {
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const dashboardButton = el.querySelector(
+        '.dashboard-layout__brand-button',
+      ) as HTMLButtonElement;
+
+      dashboardButton.click();
+      fixture.detectChanges();
+      (el.querySelector('.dashboard-layout__nav-item') as HTMLAnchorElement).click();
+      fixture.detectChanges();
+
+      expect(
+        el
+          .querySelector('.dashboard-layout__nav')
+          ?.classList.contains('dashboard-layout__nav--open'),
+      ).toBe(false);
+    });
+
     it('should only highlight Categories on category routes', async () => {
       await router.navigateByUrl('/blogs/categories/example');
       fixture.detectChanges();
