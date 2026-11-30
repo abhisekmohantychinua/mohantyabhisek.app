@@ -51,7 +51,7 @@ export class DashboardLayout {
         return this.homeActive();
       case 'Blogs':
         return this.blogsActive() && !this.categoriesActive();
-      case 'Categories':
+      case 'Blog Categories':
         return this.categoriesActive();
       default:
         return false;
