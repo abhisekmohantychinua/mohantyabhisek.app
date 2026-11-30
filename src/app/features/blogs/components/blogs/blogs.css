@@ -28,3 +28,27 @@
 .blogs__loading-more {
   @apply flex items-center justify-center py-8;
 }
+
+@media (max-width: 1024px) {
+  .blogs__create-button {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .blogs {
+    @apply gap-4;
+  }
+
+  .blogs__header {
+    @apply items-start;
+  }
+
+  .blogs__title {
+    @apply text-xl;
+  }
+
+  .blogs__header-actions {
+    @apply gap-1;
+  }
+}

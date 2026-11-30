@@ -23,6 +23,7 @@
       <div class="blog-category-detail__actions">
         <p-menu #actionsMenu [model]="actionMenuItems" [popup]="true" appendTo="body" />
         <p-button
+          class="blog-category-detail__edit-button"
           label="Edit Category"
           icon="pi pi-pencil"
           (onClick)="openEditDialog()"

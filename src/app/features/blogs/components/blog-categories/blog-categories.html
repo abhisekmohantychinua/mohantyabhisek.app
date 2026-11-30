@@ -1,7 +1,12 @@
 <section class="blog-categories">
   <header class="blog-categories__header">
     <h1 class="blog-categories__title">Blog Categories</h1>
-    <p-button label="Create Category" icon="pi pi-plus" (onClick)="createCategory()" />
+    <p-button
+      class="blog-categories__create-button"
+      label="Create Category"
+      icon="pi pi-plus"
+      (onClick)="createCategory()"
+    />
   </header>
 
   @if (loading()) {

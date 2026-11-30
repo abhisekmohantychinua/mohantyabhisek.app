@@ -39,5 +39,95 @@
 }
 
 .dashboard-layout__content {
-  @apply flex-1 p-6 overflow-auto;
+  @apply min-w-0 flex-1 overflow-x-hidden p-6;
+}
+
+@media (max-width: 1024px) {
+  .dashboard-layout__sidebar {
+    @apply w-16 min-w-16 items-center overflow-x-hidden;
+  }
+
+  .dashboard-layout__brand {
+    @apply justify-center px-2;
+  }
+
+  .dashboard-layout__brand-text {
+    display: none;
+  }
+
+  .dashboard-layout__nav {
+    @apply w-full px-2;
+  }
+
+  .dashboard-layout__nav-item {
+    @apply justify-center px-2;
+  }
+
+  .dashboard-layout__nav-item span {
+    display: none;
+  }
+
+  .dashboard-layout__sidebar-footer {
+    @apply flex-col gap-2 px-2;
+  }
+
+  .dashboard-layout__vertical-divider {
+    @apply hidden;
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard-layout {
+    @apply min-h-screen flex-col;
+  }
+
+  .dashboard-layout__sidebar {
+    @apply sticky top-0 z-10 grid h-auto w-full min-w-0 grid-cols-[1fr_auto] items-center overflow-visible border-b border-surface-200 bg-surface-0 dark:border-surface-700 dark:bg-surface-900;
+    grid-template-areas:
+      'brand footer'
+      'nav nav';
+  }
+
+  .dashboard-layout__sidebar > p-divider {
+    display: none;
+  }
+
+  .dashboard-layout__brand {
+    grid-area: brand;
+    @apply justify-start gap-2 px-4 py-3;
+  }
+
+  .dashboard-layout__brand-text {
+    display: inline;
+    @apply text-base;
+  }
+
+  .dashboard-layout__nav {
+    grid-area: nav;
+    @apply flex-row justify-around gap-1 px-2 pb-2;
+  }
+
+  .dashboard-layout__nav-item {
+    @apply min-w-0 flex-1 flex-col gap-1 px-1 py-2 text-xs;
+  }
+
+  .dashboard-layout__nav-item span {
+    display: inline;
+    @apply truncate;
+  }
+
+  .dashboard-layout__sidebar-footer {
+    grid-area: footer;
+    @apply flex-row gap-2 px-3 py-2;
+  }
+
+  .dashboard-layout__content {
+    @apply w-full p-4;
+  }
+}
+
+@media (max-width: 359px) {
+  .dashboard-layout__nav-item span {
+    display: none;
+  }
 }

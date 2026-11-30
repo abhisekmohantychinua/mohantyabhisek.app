@@ -35,3 +35,9 @@
   --color-content-viewer-destructive: #ef4444;
   --color-content-viewer-border: #e5e7eb;
 }
+
+@media (max-width: 424px) {
+  .p-toast {
+    max-width: calc(100vw - 3rem);
+  }
+}

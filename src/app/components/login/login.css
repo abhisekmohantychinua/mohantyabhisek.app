@@ -1,7 +1,7 @@
 @reference "../../../styles.css";
 
 .login__page {
-  @apply relative flex items-center justify-center min-h-screen;
+  @apply relative flex min-h-screen items-center justify-center p-4;
 }
 
 .login__card {

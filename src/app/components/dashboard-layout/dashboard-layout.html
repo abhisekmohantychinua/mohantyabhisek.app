@@ -10,6 +10,7 @@
         <a
           pRipple
           [routerLink]="item.routerLink"
+          [attr.aria-label]="item.label"
           [class.dashboard-layout__nav-item--active]="isMenuItemActive(item)"
           class="dashboard-layout__nav-item"
         >
@@ -24,7 +25,7 @@
       <app-logout />
     </div>
   </aside>
-  <p-divider layout="vertical" />
+  <p-divider class="dashboard-layout__vertical-divider" layout="vertical" />
   <main class="dashboard-layout__content">
     <router-outlet />
   </main>

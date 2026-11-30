@@ -25,7 +25,12 @@
 
       <div class="blog-detail__actions">
         <p-menu #actionsMenu [model]="actionMenuItems" [popup]="true" appendTo="body" />
-        <p-button label="Edit Blog" icon="pi pi-pencil" (onClick)="openEditDialog()" />
+        <p-button
+          class="blog-detail__edit-button"
+          label="Edit Blog"
+          icon="pi pi-pencil"
+          (onClick)="openEditDialog()"
+        />
 
         @if (isPublished()) {
           <p-button

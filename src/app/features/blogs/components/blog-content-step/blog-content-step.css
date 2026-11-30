@@ -30,3 +30,15 @@
 .content-step__error {
   @apply mt-2 text-xs text-red-500;
 }
+
+@media (max-width: 767px) {
+  .content-step {
+    @apply min-h-0 flex-col;
+    height: 70vh;
+  }
+
+  .content-step__editor,
+  .content-step__preview {
+    @apply min-h-0 min-w-0 flex-1;
+  }
+}

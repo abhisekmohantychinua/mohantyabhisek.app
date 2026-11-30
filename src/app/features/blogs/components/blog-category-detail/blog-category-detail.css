@@ -55,3 +55,35 @@
 .blog-category-detail__blogs-error {
   @apply m-0 text-sm text-red-600 dark:text-red-400;
 }
+
+@media (max-width: 1024px) {
+  .blog-category-detail__edit-button {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .blog-category-detail {
+    @apply gap-4;
+  }
+
+  .blog-category-detail__header {
+    @apply flex-col gap-4;
+  }
+
+  .blog-category-detail__title {
+    @apply break-words text-xl;
+  }
+
+  .blog-category-detail__description {
+    @apply text-sm;
+  }
+
+  .blog-category-detail__actions {
+    @apply w-full justify-end gap-1;
+  }
+
+  .blog-category-detail__dates {
+    @apply flex-col gap-2;
+  }
+}

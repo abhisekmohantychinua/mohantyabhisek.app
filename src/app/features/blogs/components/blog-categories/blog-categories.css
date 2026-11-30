@@ -19,6 +19,16 @@
 
 @media (max-width: 575px) {
   .blog-categories__header {
-    @apply items-start flex-col;
+    @apply items-center flex-row;
+  }
+
+  .blog-categories__title {
+    @apply text-xl;
+  }
+}
+
+@media (max-width: 1024px) {
+  .blog-categories__create-button {
+    display: none;
   }
 }

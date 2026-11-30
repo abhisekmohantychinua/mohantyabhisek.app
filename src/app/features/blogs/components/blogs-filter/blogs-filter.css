@@ -3,3 +3,14 @@
 .blogs-filter {
   @apply flex items-center gap-4;
 }
+
+@media (max-width: 640px) {
+  .blogs-filter {
+    @apply w-full flex-col items-stretch gap-3;
+  }
+
+  .blogs-filter p-inputgroup,
+  .blogs-filter p-select {
+    @apply w-full;
+  }
+}

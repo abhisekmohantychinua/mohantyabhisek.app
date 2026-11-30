@@ -62,3 +62,43 @@
   @apply m-0 text-sm leading-relaxed
     text-surface-600 dark:text-surface-300;
 }
+
+@media (max-width: 1024px) {
+  .blog-detail__edit-button {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .blog-detail {
+    @apply gap-4;
+  }
+
+  .blog-detail__header {
+    @apply flex-col gap-4;
+  }
+
+  .blog-detail__title {
+    @apply break-words text-xl;
+  }
+
+  .blog-detail__description {
+    @apply text-sm;
+  }
+
+  .blog-detail__actions {
+    @apply w-full justify-end gap-1;
+  }
+
+  .blog-detail__date {
+    @apply text-xs;
+  }
+
+  .blog-detail__section-title {
+    @apply text-base;
+  }
+
+  .blog-detail__read-more {
+    @apply grid-cols-1;
+  }
+}
