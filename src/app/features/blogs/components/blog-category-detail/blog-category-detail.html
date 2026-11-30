@@ -21,20 +21,18 @@
       </div>
 
       <div class="blog-category-detail__actions">
-        <p-button icon="pi pi-pencil" (onClick)="openEditDialog()" aria-label="Edit category" />
+        <p-menu #actionsMenu [model]="actionMenuItems" [popup]="true" appendTo="body" />
         <p-button
-          label="View Category"
-          icon="pi pi-external-link"
-          severity="info"
-          [outlined]="true"
-          (onClick)="openExternal()"
+          label="Edit Category"
+          icon="pi pi-pencil"
+          (onClick)="openEditDialog()"
         />
         <p-button
-          label="Delete"
-          icon="pi pi-trash"
-          severity="danger"
-          [outlined]="true"
-          (onClick)="confirmDelete()"
+          icon="pi pi-ellipsis-v"
+          [text]="true"
+          severity="secondary"
+          (onClick)="actionsMenu.toggle($event)"
+          aria-label="More category actions"
         />
       </div>
     </header>

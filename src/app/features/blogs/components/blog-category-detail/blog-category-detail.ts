@@ -8,9 +8,10 @@ import {
   signal,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ConfirmationService } from 'primeng/api';
+import { ConfirmationService, type MenuItem } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { MenuModule } from 'primeng/menu';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import type { Observable, Subscription } from 'rxjs';
 import { throwError } from 'rxjs';
@@ -28,6 +29,7 @@ import { BlogGrid } from '../blog-grid/blog-grid';
     DatePipe,
     ButtonModule,
     ConfirmDialogModule,
+    MenuModule,
     ProgressSpinnerModule,
     BlogCategoryFormDialog,
     BlogGrid,
@@ -49,6 +51,15 @@ export class BlogCategoryDetail implements OnInit, OnDestroy {
   protected readonly blogsLoading = signal(true);
   protected readonly blogsError = signal(false);
   protected readonly editDialogVisible = signal(false);
+
+  protected readonly actionMenuItems: MenuItem[] = [
+    {
+      label: 'Visit Category',
+      icon: 'pi pi-external-link',
+      command: () => this.openExternal(),
+    },
+    { label: 'Delete', icon: 'pi pi-trash', command: () => this.confirmDelete() },
+  ];
 
   private categorySubscription?: Subscription;
   private blogsSubscription?: Subscription;

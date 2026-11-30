@@ -9,10 +9,11 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AccordionModule } from 'primeng/accordion';
-import { ConfirmationService } from 'primeng/api';
+import { ConfirmationService, type MenuItem } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { ChipModule } from 'primeng/chip';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { MenuModule } from 'primeng/menu';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { TagModule } from 'primeng/tag';
 import type { Observable } from 'rxjs';
@@ -37,6 +38,7 @@ import { ContentViewer } from '../content-viewer/content-viewer';
     ButtonModule,
     ChipModule,
     ConfirmDialogModule,
+    MenuModule,
     ProgressSpinnerModule,
     TagModule,
     BlogCard,
@@ -62,6 +64,11 @@ export class BlogDetail implements OnInit {
   protected readonly readMoreBlogs = signal<Blog[]>([]);
   protected readonly loading = signal(true);
   protected readonly editDialogVisible = signal(false);
+
+  protected readonly actionMenuItems: MenuItem[] = [
+    { label: 'Visit Blog', icon: 'pi pi-external-link', command: () => this.openExternal() },
+    { label: 'Delete', icon: 'pi pi-trash', command: () => this.confirmDelete() },
+  ];
 
   protected readonly statusSeverity = computed(() =>
     this.blog()?.status === 'PUBLISHED' ? ('success' as const) : ('warn' as const),

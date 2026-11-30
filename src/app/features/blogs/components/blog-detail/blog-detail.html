@@ -24,20 +24,12 @@
       </div>
 
       <div class="blog-detail__actions">
-        <p-button icon="pi pi-pencil" (onClick)="openEditDialog()" aria-label="Edit blog" />
-
-        <p-button
-          label="View Blog"
-          icon="pi pi-external-link"
-          severity="info"
-          [outlined]="true"
-          (onClick)="openExternal()"
-        />
+        <p-menu #actionsMenu [model]="actionMenuItems" [popup]="true" appendTo="body" />
+        <p-button label="Edit Blog" icon="pi pi-pencil" (onClick)="openEditDialog()" />
 
         @if (isPublished()) {
           <p-button
             label="Unpublish"
-            icon="pi pi-eye-slash"
             severity="warn"
             [outlined]="true"
             (onClick)="confirmUnpublish()"
@@ -45,7 +37,6 @@
         } @else {
           <p-button
             label="Publish"
-            icon="pi pi-send"
             severity="success"
             [outlined]="true"
             (onClick)="confirmPublish()"
@@ -53,11 +44,11 @@
         }
 
         <p-button
-          label="Delete"
-          icon="pi pi-trash"
-          severity="danger"
-          [outlined]="true"
-          (onClick)="confirmDelete()"
+          icon="pi pi-ellipsis-v"
+          [text]="true"
+          severity="secondary"
+          (onClick)="actionsMenu.toggle($event)"
+          aria-label="More blog actions"
         />
       </div>
     </header>
